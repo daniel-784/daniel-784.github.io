@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -84,6 +84,8 @@
       </section>
 
       <section id="rack" class="rack-wrap" aria-label="Projects rack">
+        <div class="flipper" id="rackFlipper">
+        <div class="side side-front">
         <div class="rack">
           <div class="rack-top">
             <span class="rack-id">
@@ -93,7 +95,8 @@
             <span class="lcds mono">
               <span class="lcd">TEMP 23°C</span>
               <span class="lcd">PWR 412W</span>
-              <span class="lcd"><span id="upCount">8/8</span> UP</span>
+              <span class="lcd" id="upCount">8/8 UP</span>
+              <button class="lcd lcd-btn" type="button" data-flip aria-controls="rackFlipper">REAR VIEW ⟲</button>
             </span>
           </div>
 
@@ -141,10 +144,66 @@
           <div class="rack-base" aria-hidden="true"><span></span><span></span></div>
         </div>
         <div class="feet" aria-hidden="true"><span></span><span></span></div>
+        </div>
+
+        <!-- rear of the rack -->
+        <div class="side side-back" aria-label="Rear of the rack: about me">
+          <div class="rack rack-rear">
+            <div class="rack-top">
+              <span class="rack-id">
+                <span class="nameplate">DT-01</span>
+                <span class="mono dim">REAR · CABLING &amp; POWER</span>
+              </span>
+              <span class="lcds mono">
+                <button class="lcd lcd-btn" type="button" data-flip aria-controls="rackFlipper">FRONT VIEW ⟲</button>
+              </span>
+            </div>
+            <div class="rack-body">
+              <div class="rail" aria-hidden="true"><div class="holes"></div></div>
+              <div class="bay rear-bay">
+                <div class="fan-tray" aria-hidden="true">
+                  <span class="fan"><span class="blades"></span></span><span class="fan"><span class="blades"></span></span><span class="fan"><span class="blades"></span></span><span class="fan"><span class="blades"></span></span><span class="fan"><span class="blades"></span></span>
+                </div>
+                <div class="rear-rows">
+                  <div id="rearUnits" aria-hidden="true"></div>
+                  <div class="cable-arm" aria-hidden="true"></div>
+                </div>
+
+                <div class="service-tag">
+                  <div class="tag-head mono"><span>SERVICE TAG</span><span>DT-01 · OWNER INFO</span></div>
+                  <dl class="tag-grid">
+                    <div><dt class="mono">OWNER</dt><dd>Daniel Taylor</dd></div>
+                    <div><dt class="mono">ROLE</dt><dd>Networks &amp; cyber security student, Year 3</dd></div>
+                    <div><dt class="mono">SITE</dt><dd>TUS Moylish, Limerick</dd></div>
+                    <div><dt class="mono">HOME</dt><dd>Kilkee, Co. Clare</dd></div>
+                    <div><dt class="mono">STATUS</dt><dd>Seeking a 6-month placement, 2027</dd></div>
+                    <div><dt class="mono">STANDING</dt><dd>2:1 Honours</dd></div>
+                    <div class="wide"><dt class="mono">OFF HOURS</dt><dd>Guitarist in local bands · co-founder of the campus Music Society · TUS eSports Society committee</dd></div>
+                  </dl>
+                  <div class="barcode" aria-hidden="true"></div>
+                </div>
+
+                <div class="psus" aria-hidden="true">
+                  <div class="psu"><span class="led led-green blink"></span><span class="mono tiny dim">PSU 1 · 750W</span><span class="iec"></span><span class="cord"></span></div>
+                  <div class="psu"><span class="led led-green blink"></span><span class="mono tiny dim">PSU 2 · 750W</span><span class="iec"></span><span class="cord"></span></div>
+                </div>
+              </div>
+              <div class="rail" aria-hidden="true"><div class="holes"></div></div>
+            </div>
+            <div class="rack-base" aria-hidden="true"><span></span><span></span></div>
+          </div>
+          <div class="feet" aria-hidden="true"><span></span><span></span></div>
+        </div>
+        </div>
       </section>
     </main>
   </div>
 
-  <script src="script.js"></script>
+  <button class="sound-toggle mono" type="button" id="soundBtn" aria-pressed="false" title="Toggle ambient server room sound">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="m22 9-6 6M16 9l6 6"/></svg>
+    <span id="soundLabel">SOUND OFF</span>
+  </button>
+
+  <script src="script.js?v=4"></script>
 </body>
 </html>
