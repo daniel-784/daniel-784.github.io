@@ -254,6 +254,7 @@ $('#units').addEventListener('click', (e) => {
   const btn = e.target.closest('.unit-btn');
   if (!btn) return;
   openId = openId === btn.dataset.id ? null : btn.dataset.id;
+  sfx.slide(!!openId);
   renderUnits(openId);
   traceCables(btn.dataset.id);
   document.querySelector(`[data-id="${btn.dataset.id}"]`).focus();
@@ -272,6 +273,7 @@ function boot() {
   parts.forEach((el, i) => el.style.setProperty('--d', `${i * step}ms`));
   rack.classList.remove('booting'); void rack.offsetWidth; rack.classList.add('booting');
   lcd.textContent = 'POST…';
+  bootTimers.push(setTimeout(() => sfx.beep(), 250));
   UNITS.forEach((_, i) => bootTimers.push(setTimeout(() => { lcd.textContent = `${i + 1}/${UNITS.length} UP`; }, 300 + (i + 2) * step)));
   bootTimers.push(setTimeout(() => rack.classList.remove('booting'), parts.length * step + 900));
 }
@@ -304,6 +306,7 @@ $('#handleBtn').addEventListener('click', () => {
   $('#handleBtn').disabled = true;
   $('#doorHint').textContent = 'UNLOCKING…';
   $('#doorPanel').classList.add('swing');
+  sfx.door();
   timer = setTimeout(() => show('open', true), 1050);
 });
 
@@ -346,6 +349,95 @@ paint($('#rearUnits'));
 const flipper = $('#rackFlipper');
 document.querySelectorAll('[data-flip]').forEach((btn) => btn.addEventListener('click', () => {
   const flipped = flipper.classList.toggle('flipped');
+  sfx.flip();
   const target = flipper.querySelector(flipped ? '.side-back [data-flip]' : '.side-front [data-flip]');
   setTimeout(() => target && target.focus(), 500);
 }));
+
+// ---- sound: generated live with the Web Audio API (no audio files), off by default ----
+const sfx = (() => {
+  let ctx = null, master = null, hum = null, on = false;
+  const ready = () => {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  };
+  const noiseBuffer = (seconds, brown = false) => {
+    const len = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    return buf;
+  };
+  // fan loop: a real recording (audio/fan.mp3, seamless loop). Falls back to the generated fan if it can't load.
+  let fanBuf = null, fanLoading = false;
+  const startHum = () => {
+    if (hum) return;
+    if (!fanBuf) {
+      if (!fanLoading) {
+        fanLoading = true;
+        fetch('audio/fan.mp3').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))
+          .then(buf => { fanBuf = buf; if (on && !hum) startHum(); })
+          .catch(() => { fanBuf = false; if (on && !hum) startHum(); });
+      }
+      if (fanBuf !== false) return;
+    }
+    if (fanBuf) {
+      const src = ctx.createBufferSource(); src.buffer = fanBuf; src.loop = true;
+      const g = ctx.createGain(); g.gain.value = 0.7;
+      src.connect(g); g.connect(master); src.start();
+      hum = [src];
+      return;
+    }
+    // fallback: soft synthesised desk-fan whir
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4, true); src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.4;
+    const g = ctx.createGain(); g.gain.value = 0.16;
+    const flutter = ctx.createOscillator(), fg = ctx.createGain(); flutter.frequency.value = 7.5; fg.gain.value = 0.05;
+    flutter.connect(fg); fg.connect(g.gain);
+    const drift = ctx.createOscillator(), dg = ctx.createGain(); drift.frequency.value = 0.2; dg.gain.value = 0.4;
+    drift.connect(dg); dg.connect(flutter.frequency);
+    const motor = ctx.createOscillator(), mg = ctx.createGain(); motor.type = 'sine'; motor.frequency.value = 100; mg.gain.value = 0.012;
+    motor.connect(mg);
+    src.connect(lp); lp.connect(g); g.connect(master); mg.connect(master);
+    src.start(); flutter.start(); drift.start(); motor.start();
+    hum = [src, flutter, drift, motor];
+  };
+  const burst = (dur, type, freq, gain, sweepTo) => {
+    if (!on) return;
+    const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = noiseBuffer(dur);
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t);
+  };
+  const tone = (freq, dur, type = 'square', gain = 0.08, glideTo, delay = 0) => {
+    if (!on) return;
+    const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  };
+  return {
+    toggle() {
+      ready();
+      on = !on;
+      if (on && !hum) startHum();
+      ctx.resume();
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(on ? 0.3 : 0, ctx.currentTime, 0.25);
+      return on;
+    },
+    door() { burst(0.06, 'highpass', 2500, 0.9); tone(180, 0.7, 'sawtooth', 0.03, 95, 0.12); burst(0.5, 'bandpass', 700, 0.25, 300); },
+    beep() { tone(1000, 0.14, 'square', 0.06); },
+    slide(open) { burst(0.28, 'bandpass', open ? 900 : 1600, 0.35, open ? 1800 : 700); burst(0.04, 'highpass', 3000, 0.5); },
+    flip() { burst(0.7, 'bandpass', 400, 0.3, 1400); }
+  };
+})();
+
+const soundBtn = $('#soundBtn');
+soundBtn.addEventListener('click', () => {
+  const on = sfx.toggle();
+  soundBtn.setAttribute('aria-pressed', String(on));
+  $('#soundLabel').textContent = on ? 'SOUND ON' : 'SOUND OFF';
+});
