@@ -77,7 +77,7 @@ const UNITS = [
   {
     id: 'game', u: 'U9', kind: 'vent', led: B,
     name: 'Rift Fishing', model: 'GAME · IN DEVELOPMENT',
-    desc: 'A fishing game I’m building in my own time. [ADD A ONE-LINE PITCH AND A SCREENSHOT]',
+    desc: 'A fishing game I’m building in my own time.',
     bullets: ['Personal project, in active development', 'Working title: the name may change before release'],
     tags: ['Game dev', 'Side project'],
     link: 'More on GitHub', href: GH
