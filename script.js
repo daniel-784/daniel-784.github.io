@@ -369,16 +369,20 @@ const sfx = (() => {
     return buf;
   };
   const startHum = () => {
-    // fan hum: looping brown noise through a low-pass filter, with a slow wobble
+    // classic desk-fan whir: soft airflow (low-passed brown noise), a gentle blade-pass flutter,
+    // a slow speed drift, and a quiet motor hum. Kept low and warm so it never sounds like a jet.
     const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4, true); src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
-    const g = ctx.createGain(); g.gain.value = 0.55;
-    const lfo = ctx.createOscillator(), lfoGain = ctx.createGain(); lfo.frequency.value = 0.18; lfoGain.gain.value = 0.12;
-    lfo.connect(lfoGain); lfoGain.connect(g.gain);
-    const whine = ctx.createOscillator(), wg = ctx.createGain(); whine.frequency.value = 120; whine.type = 'triangle'; wg.gain.value = 0.015;
-    src.connect(lp); lp.connect(g); g.connect(master); whine.connect(wg); wg.connect(master);
-    src.start(); lfo.start(); whine.start();
-    hum = [src, lfo, whine];
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.4;
+    const g = ctx.createGain(); g.gain.value = 0.16;
+    const flutter = ctx.createOscillator(), fg = ctx.createGain(); flutter.frequency.value = 7.5; fg.gain.value = 0.05;
+    flutter.connect(fg); fg.connect(g.gain);
+    const drift = ctx.createOscillator(), dg = ctx.createGain(); drift.frequency.value = 0.2; dg.gain.value = 0.4;
+    drift.connect(dg); dg.connect(flutter.frequency);
+    const motor = ctx.createOscillator(), mg = ctx.createGain(); motor.type = 'sine'; motor.frequency.value = 100; mg.gain.value = 0.012;
+    motor.connect(mg);
+    src.connect(lp); lp.connect(g); g.connect(master); mg.connect(master);
+    src.start(); flutter.start(); drift.start(); motor.start();
+    hum = [src, flutter, drift, motor];
   };
   const burst = (dur, type, freq, gain, sweepTo) => {
     if (!on) return;
@@ -403,7 +407,7 @@ const sfx = (() => {
       if (on && !hum) startHum();
       ctx.resume();
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(on ? 0.35 : 0, ctx.currentTime, 0.25);
+      master.gain.setTargetAtTime(on ? 0.3 : 0, ctx.currentTime, 0.25);
       return on;
     },
     door() { burst(0.06, 'highpass', 2500, 0.9); tone(180, 0.7, 'sawtooth', 0.03, 95, 0.12); burst(0.5, 'bandpass', 700, 0.25, 300); },
