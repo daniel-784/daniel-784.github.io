@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DT-01 · Daniel Taylor</title>
+  <meta name="description" content="Daniel Taylor: Computer Networks & Cyber Security student at TUS. Portfolio of networking, virtualisation, cloud and web projects.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d2128'/%3E%3Ccircle cx='10' cy='16' r='4' fill='%234ade80'/%3E%3Crect x='17' y='13' width='9' height='6' rx='1' fill='%237cc4ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. Welcome -->
+  <section id="welcome" class="screen welcome reveal">
+    <div class="status mono"><span class="led led-green blink"></span>DT-01 · ONLINE</div>
+    <h1 class="hero-title">Hi, I'm Daniel.</h1>
+    <p class="hero-sub">Networks &amp; cyber security student at TUS. Welcome to my server room: everything I've built is racked up inside.</p>
+    <div class="hero-actions">
+      <button class="cta primary" type="button" id="enterBtn">Enter the server room
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button class="cta skip" type="button" data-skip>Skip to portfolio</button>
+    </div>
+  </section>
+
+  <!-- 2. Locked rack -->
+  <section id="door" class="screen door-screen" hidden>
+    <p class="mono door-hint" id="doorHint">CLICK THE HANDLE TO OPEN THE RACK</p>
+    <div class="cabinet">
+      <div class="cabinet-top">
+        <span class="nameplate">DT-01</span>
+        <span class="lcd mono"><span id="unitCountLocked">8</span> UNITS · LOCKED</span>
+      </div>
+      <div class="cabinet-body">
+        <div class="interior" id="interior" aria-hidden="true"></div>
+        <div class="door" id="doorPanel">
+          <span class="hinge hinge-top" aria-hidden="true"></span>
+          <span class="hinge hinge-bottom" aria-hidden="true"></span>
+          <button class="handle" type="button" id="handleBtn" aria-label="Open the rack door">
+            <span class="handle-bar" aria-hidden="true"></span>
+            <span class="keyhole" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="cabinet-base" aria-hidden="true"></div>
+    </div>
+    <button class="cta skip" type="button" data-skip>Skip to portfolio</button>
+  </section>
+
+  <!-- 3. Portfolio -->
+  <div id="portfolio" class="page" hidden>
+    <header class="topbar">
+      <a href="#top" class="logo">daniel taylor</a>
+      <nav class="nav">
+        <a href="#rack">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact" class="nav-contact">Contact</a>
+        <button class="cta nav-close" type="button" id="closeRack">Close rack</button>
+      </nav>
+    </header>
+
+    <main id="top" class="layout">
+      <section id="about" class="about">
+        <div class="status mono"><span class="led led-green blink"></span>ALL SYSTEMS NOMINAL · OPEN TO A 6-MONTH PLACEMENT, 2027</div>
+        <h2 class="name">Daniel Taylor</h2>
+        <p class="lead">I build and secure infrastructure. Third-year Computer Networks &amp; Cyber Security at TUS Moylish, Limerick.</p>
+        <p class="muted">Everything I've built is racked up on the right. Pull out a unit to see what's inside.</p>
+        <div class="facts">
+          <div class="fact"><div class="mono label">FOCUS</div><div>Networks &amp; security</div></div>
+          <div class="fact"><div class="mono label">STACK</div><div>Proxmox, AWS</div></div>
+          <div class="fact"><div class="mono label">STANDING</div><div>2:1 Honours</div></div>
+          <div class="fact"><div class="mono label">CERTIFIED</div><div>MOS Office</div></div>
+          <div class="fact"><div class="mono label">PLACEMENT</div><div>6 months, 2027</div></div>
+          <div class="fact"><div class="mono label">BASED</div><div>Co. Clare</div></div>
+        </div>
+        <div class="toolkit">
+          <div class="mono label">TOOLKIT</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <p class="muted small">Off the clock: guitarist in local bands, co-founder of the campus Music Society, eSports Society committee.</p>
+      </section>
+
+      <section id="rack" class="rack-wrap" aria-label="Projects rack">
+        <div class="rack">
+          <div class="rack-top">
+            <span class="rack-id">
+              <span class="nameplate">DT-01</span>
+              <span class="mono dim">14U · KILKEE / LIMERICK</span>
+            </span>
+            <span class="lcds mono">
+              <span class="lcd">TEMP 23°C</span>
+              <span class="lcd">PWR 412W</span>
+              <span class="lcd"><span id="upCount">8/8</span> UP</span>
+            </span>
+          </div>
+
+          <div class="rack-body">
+            <div class="rail" aria-hidden="true"><div class="holes"></div></div>
+            <div class="bay" id="bay">
+              <div class="unit-static" aria-hidden="true">
+                <div class="ear"><span class="screw"></span></div>
+                <div class="patch">
+                  <span class="mono tiny dim">PATCH · 24P</span>
+                  <div class="patch-ports" id="patch"></div>
+                </div>
+                <div class="ear"><span class="screw"></span></div>
+              </div>
+
+              <div id="units"></div>
+
+              <div class="unit-static" aria-hidden="true">
+                <div class="ear"><span class="screw"></span></div>
+                <div class="vent blank"></div>
+                <div class="ear"><span class="screw"></span></div>
+              </div>
+
+              <div id="contact" class="ups">
+                <div class="ear" aria-hidden="true"><span class="screw"></span><span class="screw"></span></div>
+                <div class="ups-face">
+                  <div class="ups-screen mono">
+                    <div class="ups-small">UPS · UPLINK</div>
+                    <div class="ups-big">GET IN TOUCH</div>
+                    <div class="ups-small">BATT 100% · ONLINE</div>
+                  </div>
+                  <div class="ups-links">
+                    <a class="key" href="mailto:danieltaylor.connect@gmail.com">danieltaylor.connect@gmail.com</a>
+                    <a class="key" href="https://github.com/daniel-784" target="_blank" rel="noopener">GitHub</a>
+                    <a class="key" href="https://www.linkedin.com/in/daniel-taylor-208262317" target="_blank" rel="noopener">LinkedIn</a>
+                    <a class="key" href="Daniel_Taylor_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+                  </div>
+                </div>
+                <div class="ear" aria-hidden="true"><span class="screw"></span><span class="screw"></span></div>
+              </div>
+            </div>
+            <div class="rail" aria-hidden="true"><div class="holes"></div></div>
+          </div>
+
+          <div class="rack-base" aria-hidden="true"><span></span><span></span></div>
+        </div>
+        <div class="feet" aria-hidden="true"><span></span><span></span></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
