@@ -356,7 +356,7 @@ document.querySelectorAll('[data-flip]').forEach((btn) => btn.addEventListener('
 
 // ---- sound: generated live with the Web Audio API (no audio files), off by default ----
 const sfx = (() => {
-  let ctx = null, master = null, hum = null, on = false;
+  let ctx = null, master = null, on = false;
   const ready = () => {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -367,40 +367,6 @@ const sfx = (() => {
     let last = 0;
     for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
     return buf;
-  };
-  // fan loop: a real recording (audio/fan.mp3, seamless loop). Falls back to the generated fan if it can't load.
-  let fanBuf = null, fanLoading = false;
-  const startHum = () => {
-    if (hum) return;
-    if (!fanBuf) {
-      if (!fanLoading) {
-        fanLoading = true;
-        fetch('audio/fan.mp3').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))
-          .then(buf => { fanBuf = buf; if (on && !hum) startHum(); })
-          .catch(() => { fanBuf = false; if (on && !hum) startHum(); });
-      }
-      if (fanBuf !== false) return;
-    }
-    if (fanBuf) {
-      const src = ctx.createBufferSource(); src.buffer = fanBuf; src.loop = true;
-      const g = ctx.createGain(); g.gain.value = 0.7;
-      src.connect(g); g.connect(master); src.start();
-      hum = [src];
-      return;
-    }
-    // fallback: soft synthesised desk-fan whir
-    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4, true); src.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.4;
-    const g = ctx.createGain(); g.gain.value = 0.16;
-    const flutter = ctx.createOscillator(), fg = ctx.createGain(); flutter.frequency.value = 7.5; fg.gain.value = 0.05;
-    flutter.connect(fg); fg.connect(g.gain);
-    const drift = ctx.createOscillator(), dg = ctx.createGain(); drift.frequency.value = 0.2; dg.gain.value = 0.4;
-    drift.connect(dg); dg.connect(flutter.frequency);
-    const motor = ctx.createOscillator(), mg = ctx.createGain(); motor.type = 'sine'; motor.frequency.value = 100; mg.gain.value = 0.012;
-    motor.connect(mg);
-    src.connect(lp); lp.connect(g); g.connect(master); mg.connect(master);
-    src.start(); flutter.start(); drift.start(); motor.start();
-    hum = [src, flutter, drift, motor];
   };
   const burst = (dur, type, freq, gain, sweepTo) => {
     if (!on) return;
@@ -422,7 +388,6 @@ const sfx = (() => {
     toggle() {
       ready();
       on = !on;
-      if (on && !hum) startHum();
       ctx.resume();
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(on ? 0.3 : 0, ctx.currentTime, 0.25);
