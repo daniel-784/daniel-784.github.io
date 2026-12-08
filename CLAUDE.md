@@ -27,7 +27,7 @@ The whole site is themed as a **server rack** called **DT-01** (his initials). E
 
 If an `images/` file is missing, that drawer's monitor hides itself (an `error` listener in `paint()`), so nothing looks broken.
 
-**Cache busting:** `index.html` loads `style.css?v=4` and `script.js?v=4`. **Bump the number whenever either file changes.** GitHub Pages caches assets for about 10 minutes, and Daniel has already been confused by stale files once.
+**Cache busting:** `index.html` loads `style.css?v=4` and `script.js?v=6`. **Bump the number whenever either file changes.** GitHub Pages caches assets for about 10 minutes, and Daniel has already been confused by stale files once.
 
 ## 3. Hard rules
 
@@ -109,7 +109,7 @@ The `DIAGRAMS` object holds the SVG content, built with the `box()`, `ln()`, `tx
 - **Boot sequence (`boot()`):** runs when the door opens. Each rack part gets a staggered `--d` delay (110ms per part), and `.rack.booting` triggers the `powerOn` filter animation and the `ledOn` LED flicker. `#upCount` goes "POST…" → "1/8 UP" … "8/8 UP". It plays a POST beep and is skipped under reduced motion.
 - **Cable tracing (`traceCables(id)`):** hovering over or focusing a unit adds `.tracing` to `#patch`, dims the other ports, adds a pulsing glow to that unit's ports from `CABLE_MAP`, and sets the label (e.g. "→ U10 · P17,18,20,21,22"). The current map is fyp 0–3, munster 4–6, shop 7–8, aws 9–10, game 11, banner 14–15, netacad 16,17,19,20,21, work 23.
 - **Rear view:** `#rackFlipper` is a CSS grid with `.side-front` and `.side-back` stacked in one cell. Each `[data-flip]` button toggles `.flipped`, which applies `rotateY(180deg)` with backface hiding. Focus moves to the button on the other side. The rear has 5 spinning fans, one rear row per unit (`#rearUnits`: label, NIC ports with matching cable colours via `data-cable`, vent, PSU sockets), a striped cable-management arm, and a cream **service tag** (`<dl>`: Owner, Role, Site, Home, Status, Standing, Off hours, plus a barcode), then 2× "PSU · 750W" modules with power cords.
-- **Sound (`sfx`):** generated live with the Web Audio API, with no audio files. It's **off by default**, toggled by the fixed bottom-right **SOUND OFF/ON** button (`aria-pressed`). The effects are a brown-noise fan hum with a low-pass filter, a slow LFO and a faint 120Hz tone; a door click and creak; a POST beep; a drawer slide (different on open and close); and a flip whoosh. The `AudioContext` is created on the first click, to satisfy browser autoplay rules.
+- **Sound (`sfx`):** generated live with the Web Audio API, except the fan, which is a looping recording (`audio/fan.mp3`, from Freesound, PC computer fan by earthsounds; check the licence and credit if needed), with a generated fan as a fallback if it can't load. It's **off by default**, toggled by the fixed bottom-right **SOUND OFF/ON** button (`aria-pressed`). The effects are the fan loop; a door click and creak; a POST beep; a drawer slide (different on open and close); and a flip whoosh. The `AudioContext` is created on the first click, to satisfy browser autoplay rules.
 
 ## 7. Visual system
 
