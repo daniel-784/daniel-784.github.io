@@ -368,9 +368,27 @@ const sfx = (() => {
     for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
     return buf;
   };
+  // fan loop: a real recording (audio/fan.mp3, seamless loop). Falls back to the generated fan if it can't load.
+  let fanBuf = null, fanLoading = false;
   const startHum = () => {
-    // classic desk-fan whir: soft airflow (low-passed brown noise), a gentle blade-pass flutter,
-    // a slow speed drift, and a quiet motor hum. Kept low and warm so it never sounds like a jet.
+    if (hum) return;
+    if (!fanBuf) {
+      if (!fanLoading) {
+        fanLoading = true;
+        fetch('audio/fan.mp3').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))
+          .then(buf => { fanBuf = buf; if (on && !hum) startHum(); })
+          .catch(() => { fanBuf = false; if (on && !hum) startHum(); });
+      }
+      if (fanBuf !== false) return;
+    }
+    if (fanBuf) {
+      const src = ctx.createBufferSource(); src.buffer = fanBuf; src.loop = true;
+      const g = ctx.createGain(); g.gain.value = 0.7;
+      src.connect(g); g.connect(master); src.start();
+      hum = [src];
+      return;
+    }
+    // fallback: soft synthesised desk-fan whir
     const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4, true); src.loop = true;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.4;
     const g = ctx.createGain(); g.gain.value = 0.16;
