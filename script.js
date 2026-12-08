@@ -248,7 +248,7 @@ paint(document);
 $('#unitCountLocked').textContent = UNITS.length;
 $('#upCount').textContent = `${UNITS.length}/${UNITS.length} UP`;
 
-let openId = 'fyp';
+let openId = null;
 renderUnits(openId);
 $('#units').addEventListener('click', (e) => {
   const btn = e.target.closest('.unit-btn');

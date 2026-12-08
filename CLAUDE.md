@@ -27,7 +27,7 @@ The whole site is themed as a **server rack** called **DT-01** (his initials). E
 
 If an `images/` file is missing, that drawer's monitor hides itself (an `error` listener in `paint()`), so nothing looks broken.
 
-**Cache busting:** `index.html` loads `style.css?v=4` and `script.js?v=7`. **Bump the number whenever either file changes.** GitHub Pages caches assets for about 10 minutes, and Daniel has already been confused by stale files once.
+**Cache busting:** `index.html` loads `style.css?v=4` and `script.js?v=8`. **Bump the number whenever either file changes.** GitHub Pages caches assets for about 10 minutes, and Daniel has already been confused by stale files once.
 
 ## 3. Hard rules
 
@@ -62,7 +62,7 @@ The three stages are controlled by `show(stage, withBoot)` in `script.js`:
 ### Rack front (top to bottom)
 - **Top panel:** DT-01 nameplate, "14U · KILKEE / LIMERICK", green LCDs (TEMP 23°C, PWR 412W, `#upCount` "8/8 UP"), and a **REAR VIEW ⟲** button.
 - **U1 patch panel:** 24 ports with coloured cable stubs (`CABLES` array), plus a `.patch-label` added by JS.
-- **Project units:** rendered from `UNITS` by `renderUnits(openId)`. FYP is open by default.
+- **Project units:** rendered from `UNITS` by `renderUnits(openId)`. All units start closed, so visitors pull out each one themselves (Daniel's choice, Dec 2026).
 - A vented blanking panel.
 - **UPS (2U, `#contact`):** a green screen reading "UPS · UPLINK / GET IN TOUCH / BATT 100% · ONLINE", with key-style links: `mailto:danieltaylor.connect@gmail.com`, https://github.com/daniel-784, https://www.linkedin.com/in/daniel-taylor-208262317, and `Daniel_Taylor_CV.pdf`.
 - A base with vents, and feet.
